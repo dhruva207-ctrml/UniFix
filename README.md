@@ -1,35 +1,365 @@
-Campus Issue Tracker is a web application that helps students report campus problems and enables administrators to track and resolve them in real time.
+# UniFix — Campus Issue Tracker
 
- It replaces informal WhatsApp messages and paper forms with a single transparent system where every issue is recorded, given a status and kept with its full timeline.
+UniFix is a full-stack campus operations platform for reporting maintenance issues and managing lost-and-found items. Students can submit and support reports, track updates, and sign in to manage their own posts. Campus staff can route issues between departments, update progress, view performance metrics, and provide public resolution details.
 
-The frontend is built with HTML, CSS and vanilla JavaScript, while Firebase Realtime Database is used as the backend to store issues and push live updates to all connected clients.
+## Highlights
 
+- Student registration and login with 8-hour bearer sessions
+- Community issue reporting, searching, filtering, sorting, and one-vote-per-account support
+- Photo uploads for issues and lost-and-found posts
+- Department-specific staff dashboards and campus-wide administration
+- Issue transfer, status updates, transfer history, removal reasons, and 72-hour overdue alerts
+- Department acceptance/resolution metrics and a campus-wide resolution leaderboard
+- Lost-and-found listings with expiration and handoff workflows
+- Responsive interface with loading, empty, error, and success states
 
-The main problem this project addresses is the lack of a structured complaint channel in many colleges, where issues like damaged furniture, broken lights, water leakage or unclean facilities are reported verbally or through scattered messages.
+## Technology
 
-In such setups there is no reliable way for management to see all open issues, understand which categories are most common or verify how long a complaint has been pending.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, Vite 6, Lucide React |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose 8 |
+| Authentication | JSON Web Tokens and salted, hashed student passwords |
+| Testing | Node test runner, Supertest |
+| Monorepo tooling | npm workspaces and concurrently |
 
-Campus Issue Tracker brings all of this information into one place, making it easier for staff to prioritize work and for students to see that their complaints are being handled.
+## Project Structure
 
-The application offers two roles in a single interface: students and admins. Students use a simple form to submit a new issue by entering a title, a detailed description and a category such as electricity, water, cleanliness, infrastructure or other. When they click “Submit Issue”, the data is pushed into the issues  node of Firebase Realtime Database with fields for status, timestamps and vote count. The issue immediately appears in the “Recent issues” section as a card showing the description, category badge, current status, and a chip with the time when the issue was opened, so students know the system received their complaint.
+```text
+Campus_Issue_Tracker/
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── issueAlerts.js
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   └── test/
+│       └── issueAlerts.test.js
+├── server/
+│   ├── middleware/
+│   ├── models/
+│   ├── test/
+│   │   └── api.test.js
+│   ├── app.js
+│   └── index.js
+├── .env.example
+├── package.json
+└── README.md
+```
 
-To avoid duplicate complaints about the same problem, the student card also includes a small voting button with a thumbs‑up icon and the current vote count.Any student can click this button to say “I’m facing this too”, and the app increments the votes  field for that issue in the database and updates all clients in real time. When issues are rendered, they are sorted by vote count and creation time, so highly voted and newer complaints naturally rise to the top of the list, helping administrators focus on what affects the most people.
+## Requirements
 
-Administrators access a dedicated section using a small PIN‑based gate 
+- Node.js 20 or newer
+- npm 10 or newer
+- MongoDB 6 or newer, either local or hosted
+- A modern web browser
 
-this is for the demo  purpose only 
+Check your installation:
 
-the admin 
-PIN is ****
+```sh
+node --version
+npm --version
+mongod --version
+```
 
- which is checked on the frontend before showing the admin controls.Once authenticated, admins see a table view of all issues along with a compact analytics bar. The analytics bar displays four key metrics: the number of Open issues, the number In Progress, the number Resolved and the average age of issues in hours, all calculated from the stored timestamps in Realtime Database.These numbers give a quick health check of how the campus is handling maintenance requests and whether complaints are getting stuck for too long.
+## Installation
 
-The issue table supports searching and filtering so admins can quickly find what they need.A text search box matches against titles and descriptions, and dropdowns filter by status and category, allowing views such as “all cleanliness issues that are still open”. Each row shows the vote count and a timeline column with three lines: when the issue was opened, when it first moved to “In Progress”, and when it was finally marked “Resolved”. Buttons in the last column let admins change the status to “In Progress” or “Resolved” and, when they do so for the first time, the app automatically fills the corresponding timestamp fields (inprogressAt and resolvedAt) and writes them back to Firebase.
+### 1. Clone the repository
 
-Under the hood, the app uses the Firebase Web SDK (modular form, loaded from CDN) to connect the client directly to Realtime Database. On startup it calls  initializeApp   with the project configuration, creates a reference to the issues path and attaches a single  onValue listener so that any change—new issue, vote update, status change or deletion—is reflected immediately in the local  currentEntries array and in the rendered UI.Because everything is implemented in plain HTML, CSS and JavaScript without any custom backend server, the project is easy to deploy as a static site and runs comfortably within the free tier of Firebase.
+```sh
+git clone https://github.com/dhruva207-ctrml/Campus_Issue_Tracker.git
+cd Campus_Issue_Tracker
+```
 
+### 2. Install dependencies
 
- for live demo
- https://dhruva207-ctrml.github.io/Campus_Issue_Tracker/
- pin
- 
+The root workspace installs both the client and server.
+
+```sh
+npm install
+```
+
+For a clean, lockfile-based installation:
+
+```sh
+npm ci
+```
+
+### 3. Start MongoDB
+
+Start your local MongoDB service, or obtain a MongoDB connection string.
+
+The default development database URL is:
+
+```text
+mongodb://127.0.0.1:27017/campus-issue-tracker
+```
+
+### 4. Create the environment file
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Command Prompt:
+
+```bat
+copy .env.example .env
+```
+
+macOS/Linux:
+
+```sh
+cp .env.example .env
+```
+
+### 5. Configure environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `PORT` | No | API port; defaults to `5000` |
+| `CLIENT_URL` | Production only | Browser origin allowed by CORS |
+| `ADMIN_PIN` | Production | Campus-wide staff PIN |
+| `ADMIN_TOKEN_SECRET` | Production | Long random secret used to sign tokens |
+| `ELECTRICITY_ADMIN_PIN` | Production | Electricity department PIN |
+| `WATER_ADMIN_PIN` | Production | Water department PIN |
+| `CLEANLINESS_ADMIN_PIN` | Production | Cleanliness department PIN |
+| `INFRASTRUCTURE_ADMIN_PIN` | Production | Infrastructure department PIN |
+| `OTHER_ADMIN_PIN` | Production | Other department PIN |
+
+Example:
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/campus-issue-tracker
+PORT=5000
+CLIENT_URL=http://localhost:5173
+ADMIN_PIN=
+ADMIN_TOKEN_SECRET=
+ELECTRICITY_ADMIN_PIN=
+WATER_ADMIN_PIN=
+CLEANLINESS_ADMIN_PIN=
+INFRASTRUCTURE_ADMIN_PIN=
+OTHER_ADMIN_PIN=
+```
+
+Generate a strong token secret with Node.js:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Never commit `.env` or reuse demo PINs in production.
+
+### 6. Start the application
+
+```sh
+npm run dev
+```
+
+This runs the API and Vite development server together:
+
+- Frontend: http://localhost:5173
+- API: http://localhost:5000
+- Health check: http://localhost:5000/api/health
+
+Vite proxies `/api` requests to the Express server during development.
+
+## Demo Staff PINs
+
+The development server supplies demo PINs when no values are configured:
+
+| Account | PIN |
+| --- | --- |
+| Campus administrator | `` |
+| Electricity |  |
+| Water |  |
+| Cleanliness |  |
+| Infrastructure |  |
+| Other |  |
+
+Department staff can manage only issues in their category. The campus administrator can manage all categories.
+
+## Core Features
+
+### Issue Reporting
+
+Students can submit an issue with:
+
+- A title between 3 and 100 characters
+- A description of at least 10 characters
+- A location
+- A category
+- An optional JPEG, PNG, or WebP image under 2 MB
+
+Students can search, filter, and sort the public issue board. One account can support an issue once, and an account cannot support its own report.
+
+Before staff begins work, the issue creator can edit or delete their report. After work starts, the category must be changed through the staff transfer workflow.
+
+### Staff Management
+
+Staff can:
+
+- Move an issue to In Progress or Resolved
+- Add a student-visible status message
+- Transfer a miscategorized issue to another department
+- Remove an issue with a public removal reason
+- View department averages and overdue reports
+
+When an issue is removed, its description, location, and photo are cleared. It remains visible as a removal notice.
+
+### Lost and Found
+
+Signed-in students can post lost or found items with:
+
+- A required JPEG, PNG, or WebP photo under 2 MB
+- A title and optional description
+- A last-seen or found location
+- A collection or submission location
+
+Any signed-in student can mark a lost item as found and submitted or update handoff details. Found items automatically expire 24 hours after their latest found or handoff update.
+
+### Performance Metrics
+
+- Acceptance time starts when a department receives or reports an issue.
+- Acceptance time ends at the first In Progress update.
+- Resolution time ends at the first Resolved update.
+- Only reports containing the corresponding timestamps contribute to averages.
+
+## API Overview
+
+Public endpoints:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | API health status |
+| `GET` | `/api/issues` | List issues |
+| `GET` | `/api/lost-found` | List active lost-and-found posts |
+| `GET` | `/api/lost-found/:id` | Get full lost-and-found details |
+
+Student endpoints require a student bearer token:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/student/register` | Create a student account |
+| `POST` | `/api/student/session` | Sign in a student |
+| `POST` | `/api/issues` | Report an issue |
+| `PATCH` | `/api/issues/:id` | Edit an owned issue before work starts |
+| `DELETE` | `/api/issues/:id/own` | Delete an owned open issue |
+| `POST` | `/api/issues/:id/vote` | Support an issue |
+| `POST` | `/api/lost-found` | Create a lost-and-found post |
+| `PATCH` | `/api/lost-found/:id` | Edit an owned post |
+| `DELETE` | `/api/lost-found/:id` | Delete an owned post |
+
+Admin endpoints require an admin bearer token:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/admin/session` | Sign in with a staff PIN |
+| `PATCH` | `/api/issues/:id/status` | Update issue status |
+| `PATCH` | `/api/issues/:id/transfer` | Transfer issue category |
+| `DELETE` | `/api/issues/:id` | Remove an issue |
+
+## Data Models
+
+MongoDB stores three main collections:
+
+- `students`: email, password salt, and password hash
+- `issues`: report details, category, status, creator, votes, timestamps, transfer history, status updates, and removal information
+- `lostfounditems`: item details, photo, locations, handoff status, creator, and expiration time
+
+Admin PINs and JWT secrets are environment configuration, not database records. Student sessions are valid for eight hours.
+
+## Testing
+
+Run the server test suite:
+
+```sh
+npm test
+```
+
+Run the client alert tests directly:
+
+```sh
+node --test client/test/issueAlerts.test.js
+```
+
+Run a production frontend build:
+
+```sh
+npm run build
+```
+
+The build output is written to `client/dist`.
+
+## Production Deployment
+
+Set these variables in the deployment environment:
+
+```text
+NODE_ENV=production
+MONGODB_URI=<your-mongodb-url>
+PORT=5000
+CLIENT_URL=<your-public-client-origin>
+ADMIN_PIN=<unique-campus-pin>
+ADMIN_TOKEN_SECRET=<long-random-secret>
+ELECTRICITY_ADMIN_PIN=<unique-pin>
+WATER_ADMIN_PIN=<unique-pin>
+CLEANLINESS_ADMIN_PIN=<unique-pin>
+INFRASTRUCTURE_ADMIN_PIN=<unique-pin>
+OTHER_ADMIN_PIN=<unique-pin>
+```
+
+Build and start:
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Express serves the compiled Vite application from `client/dist` and the API from the same origin. Configure the process platform or hosting provider to use `npm start` and forward its public port.
+
+## Troubleshooting
+
+### MongoDB connection fails
+
+- Confirm MongoDB is running.
+- Verify `MONGODB_URI` in `.env`.
+- For hosted MongoDB, allow the deployment IP in the provider's network access settings.
+- Check the database username, password, and URL encoding.
+
+### The API is running but the frontend cannot connect
+
+- Confirm the API is available at http://localhost:5000/api/health.
+- Start the app with `npm run dev` instead of opening `client/index.html`.
+- Confirm no other process is using ports `5000` or `5173`.
+
+### Admin login fails in production
+
+Ensure every required production PIN and `ADMIN_TOKEN_SECRET` is set. Demo credentials are disabled in production.
+
+### Student login or voting fails
+
+Create or sign in to a student account before submitting or supporting reports. Sessions expire after eight hours.
+
+### The production build is 404ing
+
+Run `npm run build` before `npm start`, verify that `client/dist` exists, and set `NODE_ENV=production`.
+
+## Security Notes
+
+- Use TLS for public deployments.
+- Store secrets outside source control.
+- Use unique, high-entropy staff PINs and JWT secrets.
+- Student email addresses are not verified through college single sign-on.
+- Passwords are salted and hashed; plain-text passwords are never stored.
+- Staff and student tokens expire after eight hours.
+
+## License
+
+No license file is currently included. Add one before redistributing or publishing this project.
