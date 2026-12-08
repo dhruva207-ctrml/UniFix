@@ -27,7 +27,7 @@ UniFix is a full-stack campus operations platform for reporting maintenance issu
 ## Project Structure
 
 ```text
-Campus_Issue_Tracker/
+UniFix/
 ├── client/
 │   ├── src/
 │   │   ├── App.jsx
@@ -69,8 +69,8 @@ mongod --version
 ### 1. Clone the repository
 
 ```sh
-git clone https://github.com/dhruva207-ctrml/Campus_Issue_Tracker.git
-cd Campus_Issue_Tracker
+git clone https://github.com/dhruva207-ctrml/UniFix.git
+cd UniFix
 ```
 
 ### 2. Install dependencies
@@ -362,4 +362,4 @@ Run `npm run build` before `npm start`, verify that `client/dist` exists, and se
 
 ## License
 
-No license file is currently included. Add one before redistributing or publishing this project.
+This project is licensed under the [MIT License](./LICENSE).
