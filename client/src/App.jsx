@@ -11,6 +11,8 @@ import {
   CircleHelp,
   Clock3,
   Droplets,
+  Eye,
+  EyeOff,
   Heart,
   ImagePlus,
   LoaderCircle,
@@ -165,6 +167,196 @@ function Toast({ toast, onDismiss }) {
   );
 }
 
+function LostFoundPanel({
+  items,
+  loading,
+  error,
+  filter,
+  expandedId,
+  details,
+  detailLoading,
+  detailError,
+  busy,
+  onClose,
+  onFilterChange,
+  onRetry,
+  onReport,
+  onSelect,
+  onRetryDetails,
+  onEdit,
+  onDelete,
+  onMarkFound,
+  onUpdateSubmission,
+  desktop = false
+}) {
+  return (
+    <section
+      className={`lost-found-panel ${desktop ? "lost-found-card" : ""}`}
+      id={desktop ? "lost-found-card" : "lost-found-panel"}
+      aria-label="Lost and found reports"
+    >
+      <div className="lost-found-panel-heading">
+        <div className="lost-found-panel-icon"><PackageSearch size={20} /></div>
+        <div>
+          <h2>Lost &amp; Found</h2>
+          <p>Help reunite items with their owners.</p>
+        </div>
+        {onClose && (
+          <button className="icon-button" aria-label="Close lost and found" onClick={onClose}>
+            <X size={18} />
+          </button>
+        )}
+      </div>
+      <div className="lost-found-filters" aria-label="Filter reports">
+        {["all", "lost", "found"].map((itemFilter) => (
+          <button
+            key={itemFilter}
+            type="button"
+            className={filter === itemFilter ? "active" : ""}
+            aria-pressed={filter === itemFilter}
+            onClick={() => onFilterChange(itemFilter)}
+          >
+            {itemFilter === "all" ? "All items" : itemFilter === "lost" ? "Lost" : "Found"}
+          </button>
+        ))}
+      </div>
+      <div className="lost-found-report-actions">
+        <button type="button" className="report-lost-button" onClick={() => onReport("lost")}>
+          <Plus size={16} /> Report lost
+        </button>
+        <button type="button" className="report-found-button" onClick={() => onReport("found")}>
+          <Plus size={16} /> Report found
+        </button>
+      </div>
+      <div className="lost-found-list">
+        {loading ? (
+          <div className="lost-found-message"><LoaderCircle size={18} className="spin" /> Loading reports…</div>
+        ) : error ? (
+          <div className="lost-found-message lost-found-error">
+            <span>{error}</span>
+            <button type="button" onClick={onRetry}>Try again</button>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="lost-found-empty">
+            <PackageSearch size={26} />
+            <strong>No {filter === "all" ? "lost or found" : filter} reports yet</strong>
+            <span>Be the first to add one.</span>
+          </div>
+        ) : items.map((item) => {
+          const itemId = String(item._id);
+          const itemDetails = details[itemId] || item;
+          const isExpanded = expandedId === itemId;
+          const statusLabel = item.status === "submitted"
+            ? "Found & submitted"
+            : item.type === "lost" ? "Lost" : "Found";
+          const summaryLocation = item.type === "lost" && item.status === "submitted"
+            ? item.foundLocation
+            : item.location;
+
+          return (
+            <article className={`lost-found-item ${isExpanded ? "expanded" : ""}`} key={itemId}>
+              <button
+                type="button"
+                className="lost-found-item-title"
+                aria-expanded={isExpanded}
+                onClick={() => onSelect(item)}
+              >
+                <span className={`lost-found-type ${item.status === "submitted" ? "submitted" : item.type}`}>{statusLabel}</span>
+                <strong>{item.title}</strong>
+                <span className="lost-found-item-location">
+                  <MapPin size={13} /> {item.type === "lost" && item.status !== "submitted" ? "Last seen" : "Found at"}: {summaryLocation || item.location}
+                </span>
+                <ChevronDown size={16} className="lost-found-chevron" />
+              </button>
+              {isExpanded && (
+                <div className="lost-found-item-details">
+                  {detailLoading === itemId ? (
+                    <div className="lost-found-message"><LoaderCircle size={17} className="spin" /> Loading item details…</div>
+                  ) : detailError ? (
+                    <div className="lost-found-message lost-found-error">
+                      <span>{detailError}</span>
+                      <button type="button" onClick={() => onRetryDetails(itemId)}>Try again</button>
+                    </div>
+                  ) : itemDetails.photo ? (
+                    <>
+                      <img className="lost-found-item-photo" src={itemDetails.photo} alt={`Photo of ${itemDetails.title}`} />
+                      {itemDetails.description && <p className="lost-found-description">{itemDetails.description}</p>}
+                      <div className="lost-found-detail-row">
+                        <MapPin size={15} />
+                        <span>
+                          <strong>{item.type === "lost" && item.status !== "submitted" ? "Last seen" : "Found at"}</strong>
+                          {item.type === "lost" && item.status === "submitted" ? itemDetails.foundLocation : itemDetails.location}
+                        </span>
+                      </div>
+                      {item.type === "lost" && item.status === "submitted" && (
+                        <div className="lost-found-detail-row">
+                          <MapPin size={15} />
+                          <span><strong>Last seen</strong>{itemDetails.location}</span>
+                        </div>
+                      )}
+                      <div className="lost-found-detail-row">
+                        <MapPin size={15} />
+                        <span>
+                          <strong>{item.status === "submitted" ? "Submitted / being held at" : item.type === "lost" ? "If found, submit to" : "Submitted / currently kept at"}</strong>
+                          {itemDetails.handoffLocation}
+                        </span>
+                      </div>
+                      <span className="lost-found-posted">
+                        Posted {itemDetails.createdAt ? new Date(itemDetails.createdAt).toLocaleDateString() : ""}
+                      </span>
+                      {itemDetails.expiresAt && (
+                        <p className="lost-found-expiry">
+                          Automatically removed {new Date(itemDetails.expiresAt).toLocaleString()}
+                        </p>
+                      )}
+                      <div className="lost-found-item-actions">
+                        {itemDetails.isCreator && (
+                          <>
+                            <button type="button" onClick={() => onEdit(itemDetails)}>
+                              <Pencil size={14} /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="delete-lost-found-button"
+                              disabled={busy === itemId}
+                              onClick={() => onDelete(itemDetails)}
+                            >
+                              <Trash2 size={14} /> Delete
+                            </button>
+                          </>
+                        )}
+                        {item.type === "lost" && item.status === "lost" ? (
+                          <button
+                            type="button"
+                            className="mark-found-button"
+                            onClick={() => onMarkFound(itemDetails)}
+                          >
+                            <Check size={14} /> Mark found &amp; submitted
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="mark-found-button"
+                            onClick={() => onUpdateSubmission(itemDetails)}
+                          >
+                            <MapPin size={14} /> Update submission location
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="lost-found-message">Item details are unavailable.</div>
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -176,6 +368,7 @@ function App() {
   const [adminToken, setAdminToken] = useState(savedToken || "");
   const [adminDialog, setAdminDialog] = useState(false);
   const [adminPin, setAdminPin] = useState("");
+  const [adminPinVisible, setAdminPinVisible] = useState(false);
   const [adminCategoryChoice, setAdminCategoryChoice] = useState("all");
   const [adminCategory, setAdminCategory] = useState(savedAdminCategory);
   const [adminReportOpen, setAdminReportOpen] = useState(false);
@@ -184,6 +377,7 @@ function App() {
   const [studentDialog, setStudentDialog] = useState(false);
   const [studentMode, setStudentMode] = useState("login");
   const [studentForm, setStudentForm] = useState({ email: "", password: "" });
+  const [studentPasswordVisible, setStudentPasswordVisible] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [lostFoundItems, setLostFoundItems] = useState([]);
   const [lostFoundLoading, setLostFoundLoading] = useState(true);
@@ -329,6 +523,12 @@ function App() {
         return (b.votes || 0) - (a.votes || 0) || new Date(b.createdAt) - new Date(a.createdAt);
       });
   }, [scopedIssues, activeCategory, statusFilter, search, sortBy]);
+  const visibleLostFoundItems = useMemo(
+    () => lostFoundFilter === "all"
+      ? lostFoundItems
+      : lostFoundItems.filter((item) => item.type === lostFoundFilter),
+    [lostFoundItems, lostFoundFilter]
+  );
 
   const myIssues = useMemo(
     () => studentToken ? issues.filter((issue) => issue.isCreator) : [],
@@ -376,12 +576,6 @@ function App() {
   const selectedDepartmentMetrics = adminToken && adminCategory !== "all"
     ? departmentMetrics.find((metric) => metric.category === adminCategory)
     : null;
-  const visibleLostFoundItems = useMemo(
-    () => lostFoundFilter === "all"
-      ? lostFoundItems
-      : lostFoundItems.filter((item) => item.type === lostFoundFilter),
-    [lostFoundItems, lostFoundFilter]
-  );
   const lostFoundMode = lostFoundDialog?.mode;
   const lostFoundNeedsDetails = lostFoundMode === "create" || lostFoundMode === "edit";
   const lostFoundFormTitle = lostFoundMode === "edit"
@@ -628,13 +822,11 @@ function App() {
   async function handleProfileLostFoundEdit(item) {
     const itemId = String(item._id);
     setProfileOpen(false);
-    setLostFoundOpen(false);
     const details = await loadLostFoundDetails(itemId, true);
     if (details) {
       openLostFoundEditor(details);
     } else {
-      setLostFoundOpen(true);
-      setExpandedLostFoundId(itemId);
+      showToast("Unable to load this Lost & Found report for editing.", "error");
     }
   }
 
@@ -778,6 +970,7 @@ function App() {
 
   function closeStudentDialog() {
     setStudentDialog(false);
+    setStudentPasswordVisible(false);
     if (!studentToken) setLostFoundDialog(null);
   }
 
@@ -849,6 +1042,27 @@ function App() {
       setBusy("");
     }
   }
+
+  const lostFoundPanelProps = {
+    items: visibleLostFoundItems,
+    loading: lostFoundLoading,
+    error: lostFoundError,
+    filter: lostFoundFilter,
+    expandedId: expandedLostFoundId,
+    details: lostFoundDetails,
+    detailLoading: lostFoundDetailLoading,
+    detailError: lostFoundDetailError,
+    busy,
+    onFilterChange: setLostFoundFilter,
+    onRetry: loadLostFound,
+    onReport: openLostFoundForm,
+    onSelect: handleLostFoundItemSelect,
+    onRetryDetails: (itemId) => loadLostFoundDetails(itemId, true),
+    onEdit: openLostFoundEditor,
+    onDelete: handleLostFoundDelete,
+    onMarkFound: (item) => openLostFoundAction("mark-found", item),
+    onUpdateSubmission: (item) => openLostFoundAction("update-submission", item)
+  };
 
   return (
     <div className={`app-shell ${menuOpen ? "mobile-nav-open" : ""}`}>
@@ -922,163 +1136,10 @@ function App() {
                 <span className="lost-found-count">{lostFoundItems.length > 99 ? "99+" : lostFoundItems.length}</span>
               </button>
               {lostFoundOpen && (
-                <section className="lost-found-panel" id="lost-found-panel" aria-label="Lost and found reports">
-                  <div className="lost-found-panel-heading">
-                    <div className="lost-found-panel-icon"><PackageSearch size={20} /></div>
-                    <div>
-                      <h2>Lost &amp; Found</h2>
-                      <p>Help reunite items with their owners.</p>
-                    </div>
-                    <button className="icon-button" aria-label="Close lost and found" onClick={() => setLostFoundOpen(false)}>
-                      <X size={18} />
-                    </button>
-                  </div>
-                  <div className="lost-found-filters" aria-label="Filter reports">
-                    {["all", "lost", "found"].map((filter) => (
-                      <button
-                        key={filter}
-                        type="button"
-                        className={lostFoundFilter === filter ? "active" : ""}
-                        aria-pressed={lostFoundFilter === filter}
-                        onClick={() => setLostFoundFilter(filter)}
-                      >
-                        {filter === "all" ? "All items" : filter === "lost" ? "Lost" : "Found"}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="lost-found-report-actions">
-                    <button type="button" className="report-lost-button" onClick={() => openLostFoundForm("lost")}>
-                      <Plus size={16} /> Report lost
-                    </button>
-                    <button type="button" className="report-found-button" onClick={() => openLostFoundForm("found")}>
-                      <Plus size={16} /> Report found
-                    </button>
-                  </div>
-                  <div className="lost-found-list">
-                    {lostFoundLoading ? (
-                      <div className="lost-found-message"><LoaderCircle size={18} className="spin" /> Loading reports…</div>
-                    ) : lostFoundError ? (
-                      <div className="lost-found-message lost-found-error">
-                        <span>{lostFoundError}</span>
-                        <button type="button" onClick={loadLostFound}>Try again</button>
-                      </div>
-                    ) : visibleLostFoundItems.length === 0 ? (
-                      <div className="lost-found-empty">
-                        <PackageSearch size={26} />
-                        <strong>No {lostFoundFilter === "all" ? "lost or found" : lostFoundFilter} reports yet</strong>
-                        <span>Be the first to add one.</span>
-                      </div>
-                    ) : visibleLostFoundItems.map((item) => {
-                      const itemId = String(item._id);
-                      const details = lostFoundDetails[itemId] || item;
-                      const isExpanded = expandedLostFoundId === itemId;
-                      const statusLabel = item.status === "submitted"
-                        ? "Found & submitted"
-                        : item.type === "lost" ? "Lost" : "Found";
-                      const summaryLocation = item.type === "lost" && item.status === "submitted"
-                        ? item.foundLocation
-                        : item.location;
-                      return (
-                        <article className={`lost-found-item ${isExpanded ? "expanded" : ""}`} key={itemId}>
-                          <button
-                            type="button"
-                            className="lost-found-item-title"
-                            aria-expanded={isExpanded}
-                            onClick={() => handleLostFoundItemSelect(item)}
-                          >
-                            <span className={`lost-found-type ${item.status === "submitted" ? "submitted" : item.type}`}>{statusLabel}</span>
-                            <strong>{item.title}</strong>
-                            <span className="lost-found-item-location">
-                              <MapPin size={13} /> {item.type === "lost" && item.status !== "submitted" ? "Last seen" : "Found at"}: {summaryLocation || item.location}
-                            </span>
-                            <ChevronDown size={16} className="lost-found-chevron" />
-                          </button>
-                          {isExpanded && (
-                            <div className="lost-found-item-details">
-                              {lostFoundDetailLoading === itemId ? (
-                                <div className="lost-found-message"><LoaderCircle size={17} className="spin" /> Loading item details…</div>
-                              ) : lostFoundDetailError ? (
-                                <div className="lost-found-message lost-found-error">
-                                  <span>{lostFoundDetailError}</span>
-                                  <button type="button" onClick={() => loadLostFoundDetails(itemId, true)}>Try again</button>
-                                </div>
-                              ) : details.photo ? (
-                                <>
-                                  <img className="lost-found-item-photo" src={details.photo} alt={`Photo of ${details.title}`} />
-                                  {details.description && <p className="lost-found-description">{details.description}</p>}
-                                  <div className="lost-found-detail-row">
-                                    <MapPin size={15} />
-                                    <span>
-                                      <strong>{item.type === "lost" && item.status !== "submitted" ? "Last seen" : "Found at"}</strong>
-                                      {item.type === "lost" && item.status === "submitted" ? details.foundLocation : details.location}
-                                    </span>
-                                  </div>
-                                  {item.type === "lost" && item.status === "submitted" && (
-                                    <div className="lost-found-detail-row">
-                                      <MapPin size={15} />
-                                      <span><strong>Last seen</strong>{details.location}</span>
-                                    </div>
-                                  )}
-                                  <div className="lost-found-detail-row">
-                                    <MapPin size={15} />
-                                    <span>
-                                      <strong>{item.status === "submitted" ? "Submitted / being held at" : item.type === "lost" ? "If found, submit to" : "Submitted / currently kept at"}</strong>
-                                      {details.handoffLocation}
-                                    </span>
-                                  </div>
-                                  <span className="lost-found-posted">
-                                    Posted {details.createdAt ? new Date(details.createdAt).toLocaleDateString() : ""}
-                                  </span>
-                                  {details.expiresAt && (
-                                    <p className="lost-found-expiry">
-                                      Automatically removed {new Date(details.expiresAt).toLocaleString()}
-                                    </p>
-                                  )}
-                                  <div className="lost-found-item-actions">
-                                    {details.isCreator && (
-                                      <>
-                                        <button type="button" onClick={() => openLostFoundEditor(details)}>
-                                          <Pencil size={14} /> Edit
-                                        </button>
-                                        <button
-                                          type="button"
-                                          className="delete-lost-found-button"
-                                          disabled={busy === itemId}
-                                          onClick={() => handleLostFoundDelete(details)}
-                                        >
-                                          <Trash2 size={14} /> Delete
-                                        </button>
-                                      </>
-                                    )}
-                                    {item.type === "lost" && item.status === "lost" ? (
-                                      <button
-                                        type="button"
-                                        className="mark-found-button"
-                                        onClick={() => openLostFoundAction("mark-found", details)}
-                                      >
-                                        <Check size={14} /> Mark found &amp; submitted
-                                      </button>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        className="mark-found-button"
-                                        onClick={() => openLostFoundAction("update-submission", details)}
-                                      >
-                                        <MapPin size={14} /> Update submission location
-                                      </button>
-                                    )}
-                                  </div>
-                                </>
-                              ) : (
-                                <div className="lost-found-message">Item details are unavailable.</div>
-                              )}
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
+                <LostFoundPanel
+                  {...lostFoundPanelProps}
+                  onClose={() => setLostFoundOpen(false)}
+                />
               )}
             </div>
             {!adminToken && (
@@ -1319,12 +1380,7 @@ function App() {
                 <div className="quick-hint"><ShieldCheck size={14} /> Required details help staff locate and fix the issue faster.</div>
               )}
             </div>
-            <div className="welcome-art" aria-hidden="true">
-              <div className="art-sun" />
-              <div className="art-building"><span /><span /><span /><span /><i /></div>
-              <div className="art-ground" />
-              <div className="art-spark art-spark-one">✦</div><div className="art-spark art-spark-two">✳</div>
-            </div>
+            <LostFoundPanel {...lostFoundPanelProps} desktop />
           </section>
 
           <section className="stats-grid" aria-label="Issue summary">
@@ -1508,17 +1564,28 @@ function App() {
                 {categories.slice(1).map(({ value, label }) => <option key={value} value={value}>{label} department</option>)}
               </select>
               <label htmlFor="admin-pin">Admin PIN</label>
-              <input
-                autoFocus
-                id="admin-pin"
-                type="password"
-                autoComplete="current-password"
-                maxLength={128}
-                required
-                value={adminPin}
-                onChange={(event) => setAdminPin(event.target.value)}
-                placeholder="Enter your PIN"
-              />
+              <div className="password-field">
+                <input
+                  autoFocus
+                  id="admin-pin"
+                  type={adminPinVisible ? "text" : "password"}
+                  autoComplete="current-password"
+                  maxLength={128}
+                  required
+                  value={adminPin}
+                  onChange={(event) => setAdminPin(event.target.value)}
+                  placeholder="Enter your PIN"
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  aria-label={adminPinVisible ? "Hide admin PIN" : "Show admin PIN"}
+                  aria-pressed={adminPinVisible}
+                  onClick={() => setAdminPinVisible((visible) => !visible)}
+                >
+                  {adminPinVisible ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
               <button className="submit-button" disabled={busy === "login"} type="submit">
                 {busy === "login" ? <><LoaderCircle className="spin" size={17} /> Checking…</> : <>Unlock admin tools <ArrowRight size={17} /></>}
               </button>
@@ -1549,17 +1616,28 @@ function App() {
                 placeholder="you@campus.edu"
               />
               <label htmlFor="student-password">Password</label>
-              <input
-                id="student-password"
-                type="password"
-                autoComplete={studentMode === "register" ? "new-password" : "current-password"}
-                minLength={studentMode === "register" ? 8 : undefined}
-                maxLength={128}
-                required
-                value={studentForm.password}
-                onChange={(event) => setStudentForm({ ...studentForm, password: event.target.value })}
-                placeholder={studentMode === "register" ? "At least 8 characters" : "Enter your password"}
-              />
+              <div className="password-field">
+                <input
+                  id="student-password"
+                  type={studentPasswordVisible ? "text" : "password"}
+                  autoComplete={studentMode === "register" ? "new-password" : "current-password"}
+                  minLength={studentMode === "register" ? 8 : undefined}
+                  maxLength={128}
+                  required
+                  value={studentForm.password}
+                  onChange={(event) => setStudentForm({ ...studentForm, password: event.target.value })}
+                  placeholder={studentMode === "register" ? "At least 8 characters" : "Enter your password"}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  aria-label={studentPasswordVisible ? "Hide password" : "Show password"}
+                  aria-pressed={studentPasswordVisible}
+                  onClick={() => setStudentPasswordVisible((visible) => !visible)}
+                >
+                  {studentPasswordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
               <button className="submit-button" disabled={busy === "student-login"} type="submit">
                 {busy === "student-login"
                   ? <><LoaderCircle className="spin" size={17} /> Please wait…</>

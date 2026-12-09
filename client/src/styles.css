@@ -116,7 +116,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .breadcrumb span { margin: 0 8px; color: #c3cad3; }
 .breadcrumb strong { color: #465365; font-weight: 600; }
 .topbar-actions { display: flex; align-items: center; gap: 14px; }
-.lost-found-menu { position: relative; }
+.lost-found-menu { position: relative; display: none; }
 .profile-menu-wrapper { position: relative; flex: 0 0 auto; }
 .profile-trigger { padding: 0; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
 .profile-trigger:hover, .profile-trigger[aria-expanded="true"] { border-color: #c9d6f7; box-shadow: 0 0 0 3px #4775e80c; }
@@ -200,6 +200,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-shadow: 0 16px 48px #23314824;
   animation: modal-in .16s ease-out;
 }
+.lost-found-card {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 1;
+  width: auto;
+  height: 100%;
+  max-height: none;
+  margin: 0 12px 0 0;
+  border-color: #e9edf1;
+  box-shadow: 0 3px 12px #24375006;
+  animation: none;
+}
+.lost-found-card .lost-found-list { flex: 1; min-height: 0; max-height: none; }
+.lost-found-card .lost-found-panel-heading { padding: 18px 18px 15px; }
+.lost-found-card .lost-found-filters { padding: 14px 17px 9px; }
+.lost-found-card .lost-found-report-actions { gap: 10px; padding: 4px 17px 14px; }
+.lost-found-card .lost-found-item-title { padding: 14px 17px; }
+.lost-found-card .lost-found-item-title > strong { font-size: 11px; }
+.lost-found-card .lost-found-item-location { font-size: 9px; }
 .lost-found-panel-heading { display: flex; align-items: center; gap: 11px; padding: 16px 16px 13px; border-bottom: 1px solid #f0f2f5; }
 .lost-found-panel-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: #dc644c; background: #fff0e9; }
 .lost-found-panel-heading h2 { margin: 0 0 3px; color: #344054; font-family: Manrope, sans-serif; font-size: 15px; letter-spacing: -.3px; }
@@ -277,7 +297,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .page-transition-indicator { position: absolute; top: 0; right: clamp(24px, 4vw, 58px); left: clamp(24px, 4vw, 58px); height: 2px; overflow: hidden; opacity: 0; pointer-events: none; }
 .page-transition-indicator span { display: block; width: 34%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, transparent, #4775e8, #a7bbff, transparent); transform: translateX(-110%); }
 
-.welcome-row { position: relative; display: flex; min-height: 174px; align-items: flex-start; justify-content: space-between; overflow: hidden; padding: 10px 29px 20px 2px; }
+.welcome-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: stretch; gap: 20px; min-height: 174px; overflow: hidden; padding: 10px 29px 20px 2px; }
 .welcome-content { position: relative; z-index: 2; width: min(100%, 650px); }
 .eyebrow, .section-kicker { display: flex; align-items: center; gap: 8px; color: #8793a4; font-size: 9px; font-weight: 700; letter-spacing: 1.1px; }
 .eyebrow-line { display: block; width: 17px; height: 2px; border-radius: 2px; background: #eea066; }
@@ -516,6 +536,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-modal textarea::placeholder { color: #adb5c0; }
 .admin-modal textarea:focus { border-color: #a9bdf1; box-shadow: 0 0 0 3px #4775e80c; }
 .admin-modal .submit-button { margin-top: 6px; }
+.password-field { position: relative; }
+.password-field input { padding-right: 43px !important; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: #8995a5;
+  background: transparent;
+}
+.password-toggle:hover { color: #4f70bd; background: #f2f5fb; }
 .lost-found-form-modal { width: min(100%, 470px); max-height: calc(100vh - 36px); overflow-y: auto; }
 .lost-found-modal-icon { color: #d85e52; background: #fff0e9; }
 .lost-found-form-modal > p { margin-bottom: 16px; }
@@ -539,12 +576,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .board-layout { gap: 22px; }
   .issue-card { padding: 16px 16px 11px; }
 }
+@media (max-width: 1400px) {
+  .welcome-content { width: min(100%, 650px); }
+}
 @media (max-width: 1120px) {
   .sidebar { width: 220px; }
   .main-area { margin-left: 220px; }
   .content { padding-right: 25px; padding-left: 25px; }
   .board-layout { gap: 13px; }
   .stat-card { padding-right: 10px; padding-left: 10px; }
+  .welcome-content { width: min(100%, 650px); }
+  .welcome-row { grid-template-columns: minmax(0, 1fr) minmax(285px, 360px); }
 }
 @media (min-width: 681px) and (max-width: 900px) {
   .sidebar { width: 246px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 8px 0 28px #1d2b3f12; }
@@ -557,7 +599,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .topbar-actions { gap: clamp(8px, 1.8vw, 14px); }
   .student-button { max-width: 155px; }
   .content { padding: 25px clamp(24px, 4vw, 40px) 20px; }
-  .welcome-row { min-height: 185px; padding-right: 8px; }
+  .welcome-row { grid-template-columns: minmax(0, 1fr) minmax(250px, 280px); min-height: 185px; gap: 14px; padding-right: 8px; }
   .welcome-content { width: min(100%, 620px); }
   .welcome-art { width: 175px; min-width: 150px; margin: 0 0 0 8px; }
   .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
@@ -579,16 +621,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .admin-button { min-height: 31px; padding: 0 8px; font-size: 9px; }
   .student-button { min-height: 31px; max-width: 112px; gap: 4px; padding: 0 7px; font-size: 9px; }
   .topbar-actions > .student-button { display: none; }
-  .avatar { display: none; }
-  .profile-trigger.avatar { display: grid; }
-  .profile-panel { position: fixed; top: 61px; right: 10px; max-height: calc(100vh - 76px); }
-  .lost-found-trigger { width: 36px; min-height: 34px; justify-content: center; padding: 0; }
+  .lost-found-menu { display: block; }
+  .lost-found-card { display: none; }
+  .lost-found-trigger { width: 40px; min-height: 40px; justify-content: center; padding: 0; }
   .lost-found-trigger > span:first-of-type { display: none; }
   .lost-found-count { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 3px; border: 2px solid #fff; font-size: 7px; }
   .lost-found-panel { position: fixed; top: 61px; right: 10px; max-height: calc(100vh - 76px); }
+  .avatar { display: none; }
+  .profile-trigger.avatar { display: grid; }
+  .profile-panel { position: fixed; top: 61px; right: 10px; max-height: calc(100vh - 76px); }
   .lost-found-form-modal { max-height: calc(100vh - 24px); padding: 24px 20px; }
   .content { padding: 16px 16px 14px; }
-  .welcome-row { min-height: 0; padding: 3px 0 14px; }
+  .welcome-row { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 3px 0 14px; }
   .welcome-content { width: 100%; }
   .eyebrow { font-size: 8px; }
   .welcome-row h1 { margin: 10px 0 6px; font-size: clamp(25px, 7vw, 31px); letter-spacing: -1.2px; }
@@ -662,7 +706,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .student-button { min-height: 40px; }
   .profile-trigger.avatar { width: 36px; height: 36px; }
   .lost-found-trigger { width: 40px; min-height: 40px; }
-  .lost-found-panel, .profile-panel { top: 65px; max-height: calc(100vh - 78px); }
+  .lost-found-panel { top: 65px; max-height: calc(100vh - 78px); }
+  .profile-panel { top: 65px; max-height: calc(100vh - 78px); }
   .content { padding-top: 20px; }
   .welcome-row h1 { font-size: clamp(27px, 7.3vw, 33px); }
   .welcome-copy { max-width: 340px; font-size: 12px; line-height: 1.5; }
