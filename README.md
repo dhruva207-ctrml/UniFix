@@ -171,18 +171,9 @@ This runs the API and Vite development server together:
 
 Vite proxies `/api` requests to the Express server during development.
 
-## Demo Staff PINs
+## Admin access
 
-The development server supplies demo PINs when no values are configured:
-
-| Account | PIN |
-| --- | --- |
-| Campus administrator | `` |
-| Electricity |  |
-| Water |  |
-| Cleanliness |  |
-| Infrastructure |  |
-| Other |  |
+The server does not provide demo PINs. Configure the campus and department PINs in `.env` before starting it.
 
 Department staff can manage only issues in their category. The campus administrator can manage all categories.
 

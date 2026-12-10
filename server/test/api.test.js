@@ -191,7 +191,7 @@ const app = createApp({
   Issue: FakeIssue,
   LostFoundItem: FakeLostFoundItem,
   Student: FakeStudent,
-  adminPin: "",
+  adminPin: "test-admin-pin",
   departmentPins: { electricity: "ELEC-123" },
   tokenSecret: "test-secret-that-is-long-enough",
   clientUrl: "http://localhost:5173"
@@ -539,7 +539,7 @@ test("issue creators can edit or delete only their own open reports", async () =
     })
     .set(owner.auth)
     .expect(201);
-  const adminLogin = await request(app).post("/api/admin/session").send({ pin: "" }).expect(200);
+  const adminLogin = await request(app).post("/api/admin/session").send({ pin: "test-admin-pin" }).expect(200);
   const adminAuth = { Authorization: `Bearer ${adminLogin.body.token}` };
   await request(app)
     .patch(`/api/issues/${reopened.body._id}/status`)
@@ -604,7 +604,7 @@ test("category admins can only update issues in their assigned category", async 
     .send({ status: "In Progress", message: "We are inspecting the tap." })
     .expect(403);
 
-  const login = await request(app).post("/api/admin/session").send({ pin: "" }).expect(200);
+  const login = await request(app).post("/api/admin/session").send({ pin: "test-admin-pin" }).expect(200);
   const auth = { Authorization: `Bearer ${login.body.token}` };
   await request(app)
     .patch(`/api/issues/${issueId}/status`)
@@ -658,7 +658,7 @@ test("admin can delete reports and invalid issue IDs are rejected", async () => 
     category: "electricity",
     photo: "data:image/png;base64,aGVsbG8="
   });
-  const { body } = await request(app).post("/api/admin/session").send({ pin: "" }).expect(200);
+  const { body } = await request(app).post("/api/admin/session").send({ pin: "test-admin-pin" }).expect(200);
   const auth = { Authorization: `Bearer ${body.token}` };
 
   await request(app).delete(`/api/issues/${issueId}`).expect(401);
@@ -691,7 +691,7 @@ test("staff can transfer issues with a note and rejected inputs do not change th
     .send({ category: "water", message: "Move this to water." })
     .expect(403);
 
-  const { body } = await request(app).post("/api/admin/session").send({ pin: "" }).expect(200);
+  const { body } = await request(app).post("/api/admin/session").send({ pin: "test-admin-pin" }).expect(200);
   const transferred = await request(app)
     .patch(`/api/issues/${issueId}/transfer`)
     .set({ Authorization: `Bearer ${body.token}` })
