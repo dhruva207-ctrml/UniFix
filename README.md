@@ -124,13 +124,13 @@ cp .env.example .env
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `PORT` | No | API port; defaults to `5000` |
 | `CLIENT_URL` | Production only | Browser origin allowed by CORS |
-| `ADMIN_PIN` | Production | Campus-wide staff PIN |
-| `ADMIN_TOKEN_SECRET` | Production | Long random secret used to sign tokens |
-| `ELECTRICITY_ADMIN_PIN` | Production | Electricity department PIN |
-| `WATER_ADMIN_PIN` | Production | Water department PIN |
-| `CLEANLINESS_ADMIN_PIN` | Production | Cleanliness department PIN |
-| `INFRASTRUCTURE_ADMIN_PIN` | Production | Infrastructure department PIN |
-| `OTHER_ADMIN_PIN` | Production | Other department PIN |
+| `ADMIN_PIN` | Yes | Campus-wide staff PIN |
+| `ADMIN_TOKEN_SECRET` | Yes | Long random secret used to sign tokens |
+| `ELECTRICITY_ADMIN_PIN` | Yes | Electricity department PIN |
+| `WATER_ADMIN_PIN` | Yes | Water department PIN |
+| `CLEANLINESS_ADMIN_PIN` | Yes | Cleanliness department PIN |
+| `INFRASTRUCTURE_ADMIN_PIN` | Yes | Infrastructure department PIN |
+| `OTHER_ADMIN_PIN` | Yes | Other department PIN |
 
 Example:
 
@@ -147,13 +147,15 @@ INFRASTRUCTURE_ADMIN_PIN=
 OTHER_ADMIN_PIN=
 ```
 
+Set every blank value to a new PIN or secret before starting the server. The former demo PINs are disabled. Never commit your real `.env` file.
+
 Generate a strong token secret with Node.js:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Never commit `.env` or reuse demo PINs in production.
+Never commit `.env` or reuse demo PINs.
 
 ### 6. Start the application
 
@@ -341,7 +343,7 @@ Express serves the compiled Vite application from `client/dist` and the API from
 
 ### Admin login fails in production
 
-Ensure every required production PIN and `ADMIN_TOKEN_SECRET` is set. Demo credentials are disabled in production.
+Ensure every required PIN and `ADMIN_TOKEN_SECRET` is set. Former demo PINs are rejected.
 
 ### Student login or voting fails
 
